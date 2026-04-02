@@ -27,6 +27,8 @@ export function Navbar() {
     { label: 'Contact', href: '#contact' },
   ];
 
+const LogoMain = '/images/logo.png';
+
   return (
     <nav
       className={`fixed w-full z-50 transition-all duration-300 ${
@@ -35,7 +37,7 @@ export function Navbar() {
           : 'bg-gradient-to-b from-black/40 to-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 md:h-20">
           {/* Logo */}
           <Link
@@ -44,7 +46,14 @@ export function Navbar() {
               isScrolled ? 'text-primary' : 'text-white'
             }`}
           >
-            AP<span className={isScrolled ? 'text-accent' : 'text-accent'}>Tourism</span>
+            <div className='flex justify-content-center align-items-center gap-2'>
+              <img src={LogoMain} alt="AP Tourism" className="h-18 w-auto" />
+              <div>
+                AP World
+            <p style={{fontSize:"25px"}}>Tourism</p>
+              </div>
+
+            </div>
           </Link>
 
           {/* Desktop Menu */}

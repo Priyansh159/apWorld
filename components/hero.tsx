@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+const Mountains = '/Videos/Mountains.mp4';
 
 export function Hero() {
   const [isVisible, setIsVisible] = useState(false);
@@ -21,7 +22,7 @@ export function Hero() {
         className="absolute inset-0 w-full h-full object-cover"
       >
         <source
-          src="https://videos.pexels.com/video-files/3042379/3042379-hd_1920_1080_30fps.mp4"
+          src={Mountains}
           type="video/mp4"
         />
       </video>

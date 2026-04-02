@@ -9,14 +9,14 @@ interface ContactFormData {
   message: string;
 }
 
-// Simple in-memory storage for demo (replace with database in production)
-const contactMessages: ContactFormData[] = [];
+// Replace with your WhatsApp number (no +, no spaces)
+const WHATSAPP_NUMBER = "917830351035";
 
 export async function POST(request: NextRequest) {
   try {
     const body: ContactFormData = await request.json();
 
-    // Validate required fields
+    // ✅ Validate required fields
     if (
       !body.firstName ||
       !body.lastName ||
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate email format
+    // ✅ Validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(body.email)) {
       return NextResponse.json(
@@ -40,46 +40,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Store the message
-    contactMessages.push(body);
+    // ✅ Create WhatsApp message
+    const whatsappMessage = `
+New Contact Form Submission:
 
-    console.log('[v0] New contact form submission:', {
-      name: `${body.firstName} ${body.lastName}`,
-      email: body.email,
-      destination: body.destination,
-      timestamp: new Date().toISOString(),
-    });
+Name: ${body.firstName} ${body.lastName}
+Email: ${body.email}
+Phone: ${body.phone}
+Destination: ${body.destination}
 
-    // In a real application, you would:
-    // 1. Save to database
-    // 2. Send confirmation email to user
-    // 3. Send notification email to admin
-    // 4. Integrate with CRM or email marketing service
+Message:
+${body.message}
+    `;
 
+    // ✅ Generate WhatsApp URL
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      whatsappMessage
+    )}`;
+
+    console.log('[WhatsApp URL Generated]:', whatsappUrl);
+
+    // ✅ Return URL to frontend
     return NextResponse.json(
       {
         success: true,
-        message: 'Thank you for your inquiry. We will contact you soon!',
-        totalMessages: contactMessages.length,
+        whatsappUrl,
+        message: 'Redirect user to WhatsApp to send message',
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error('[v0] Contact form error:', error);
+    console.error('Contact form error:', error);
+
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
     );
   }
-}
-
-// Optional: GET endpoint to retrieve all messages (for admin panel)
-export async function GET() {
-  return NextResponse.json(
-    {
-      messages: contactMessages,
-      total: contactMessages.length,
-    },
-    { status: 200 }
-  );
 }
