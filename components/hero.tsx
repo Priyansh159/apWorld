@@ -33,11 +33,10 @@ export function Hero() {
       {/* Content */}
       <div className="relative h-full flex flex-col items-center justify-center px-4 text-center">
         <div
-          className={`transform transition-all duration-1000 ${
-            isVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-10'
-          }`}
+          className={`transform transition-all duration-1000 ${isVisible
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-10'
+            }`}
         >
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-tight">
             Discover the World&apos;s
@@ -50,7 +49,7 @@ export function Hero() {
             Explore pristine landscapes, vibrant cultures, and unforgettable adventures across India and Southeast Asia. Your perfect journey awaits.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          {/* <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
               href="#domestic"
               className="px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-105"
@@ -63,16 +62,15 @@ export function Hero() {
             >
               International Tours
             </a>
-          </div>
+          </div> */}
         </div>
 
         {/* Scroll Indicator */}
         <div
-          className={`absolute bottom-8 transform transition-all duration-1000 ${
-            isVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-10'
-          }`}
+          className={`absolute bottom-8 transform transition-all duration-1000 ${isVisible
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-10'
+            }`}
         >
           <div className="animate-bounce flex flex-col items-center">
             <span className="text-white text-sm font-medium mb-2">Scroll to explore</span>

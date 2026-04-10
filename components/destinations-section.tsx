@@ -12,17 +12,12 @@ export function DestinationsSection() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
+        if (entry.isIntersecting) setIsVisible(true);
       },
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
+    if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -31,60 +26,91 @@ export function DestinationsSection() {
   const activeDestinations = activeTab === 'domestic' ? domesticDestinations : internationalDestinations;
 
   return (
-    <section ref={sectionRef} className="py-20 px-4 md:px-6 lg:px-8 bg-gradient-to-b from-background to-primary/5">
-      <div className="max-w-7xl mx-auto">
+    <section ref={sectionRef} id="destinations" className="py-24 px-4 md:px-6 lg:px-8 premium-gradient-bg relative overflow-hidden">
+      {/* Decorative Blur Orbs */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -z-10 mix-blend-multiply" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl -z-10 mix-blend-multiply" />
+
+      <div className="max-w-7xl mx-auto z-10">
         {/* Header */}
-        <div className={`text-center mb-16 transition-all duration-1000 ${
+        <div className={`text-center mb-20 transition-all duration-1000 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
-            Explore Our Destinations
+          <div className="inline-block px-4 py-1.5 rounded-full border border-border bg-background/50 backdrop-blur-md mb-4 text-sm font-semibold tracking-widest text-primary uppercase">
+            Curated Experiences
+          </div>
+          <h2 className="text-4xl md:text-5xl font-black mb-6 text-foreground tracking-tight">
+            Explore Our <span className="text-gradient">Destinations</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            From the majestic Himalayas to tropical paradises, discover the world&apos;s most enchanting locations
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto font-light leading-relaxed">
+            From the majestic Himalayas to tropical paradises, discover the world&apos;s most enchanting locations curated just for you.
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex justify-center gap-4 mb-16">
+        <div className={`flex justify-center gap-6 mb-16 transition-all duration-1000 delay-300 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+        }`}>
           {(['domestic', 'international'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-8 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 ${
+              className={`px-10 py-4 rounded-full font-bold text-sm tracking-wide uppercase transition-all duration-500 transform hover:-translate-y-1 ${
                 activeTab === tab
-                  ? 'bg-accent text-white shadow-lg shadow-accent/50'
-                  : 'bg-card text-foreground hover:bg-primary/20 border border-border'
+                  ? 'bg-gradient-to-r from-primary to-accent text-white shadow-[0_10px_30px_rgba(37,99,235,0.4)]'
+                  : 'glass text-foreground hover:bg-white/30 border border-border/50'
               }`}
             >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)} Destinations
+              {tab} Destinations
             </button>
           ))}
         </div>
 
         {/* Destinations Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {activeDestinations.map((destination, index) => (
-            <DestinationCard
-              key={destination.id}
-              destination={destination}
-              index={index}
-            />
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 md:gap-10">
+          {activeDestinations.map((destination, index) => {
+            const total = activeDestinations.length;
+            
+            // Tablet: 2 columns logic
+            let mdClass = 'md:col-span-1';
+            if (total % 2 === 1 && index === total - 1) {
+              mdClass = 'md:col-span-2';
+            }
+            
+            // Desktop: 6 columns logic (Normal items span 2 = 3 items per row)
+            let lgClass = 'lg:col-span-2';
+            const rem3 = total % 3;
+            if (rem3 === 1 && index === total - 1) {
+              // 1 item left -> spans all 6 columns
+              lgClass = 'lg:col-span-6';
+            } else if (rem3 === 2 && index >= total - 2) {
+              // 2 items left -> each spans 3 columns (half)
+              lgClass = 'lg:col-span-3';
+            }
+
+            return (
+              <div key={destination.id} className={`col-span-1 ${mdClass} ${lgClass}`}>
+                <DestinationCard
+                  destination={destination}
+                  index={index}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Additional CTA */}
-        <div className={`mt-16 text-center transition-all duration-1000 ${
+        <div className={`mt-24 text-center transition-all duration-1000 delay-500 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
-          <p className="text-lg text-muted-foreground mb-6">
+          <p className="text-xl font-medium text-foreground mb-8">
             Ready to start your adventure?
           </p>
           <a
             href="#contact"
-            className="inline-block px-10 py-4 bg-gradient-to-r from-blue-500 to-accent text-white rounded-full font-bold hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-105"
+            className="inline-block px-12 py-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white rounded-full font-bold tracking-wider uppercase hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 dark:from-white dark:to-gray-200 dark:text-gray-900"
           >
-            Plan Your Trip Today
+            Plan Your Custom Trip
           </a>
         </div>
       </div>

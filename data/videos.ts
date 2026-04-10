@@ -52,7 +52,7 @@ export const tourismVideos: TourismVideo[] = [
     id: 'video-6',
     title: 'Urban Exploration Tour',
     description: 'Discover vibrant cities with modern architecture and local cuisine.',
-    videoUrl: 'https://videos.pexels.com/video-files/5626060/5626060-hd_1920_1080_30fps.mp4',
+    videoUrl: '/Videos/HongKong.mp4',
     thumbnail: '/images/urban.jpg',
     category: 'City',
   },
