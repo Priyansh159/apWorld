@@ -60,8 +60,8 @@ export function Navbar() {
             className={`text-2xl md:text-3xl font-bold transition-colors duration-300 ${isScrolled ? 'text-primary' : 'text-white'
               }`}
           >
-            <div className='flex justify-content-center align-items-center gap-2'>
-              <img src={LogoMain} alt="AP Tourism" className="h-30 w-auto" />
+            <div className='flex justify-center items-center gap-2'>
+              <img src={LogoMain} alt="AP Tourism" className="h-[64px] md:h-[110px] w-auto object-contain" />
             </div>
           </Link>
 

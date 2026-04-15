@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { testimonials } from '@/data/testimonials';
 import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -9,6 +9,8 @@ export function TestimonialsSection() {
   const [isVisible, setIsVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -28,20 +30,48 @@ export function TestimonialsSection() {
       setActiveIndex((current) => (current + 1) % testimonials.length);
     }, 6000);
     return () => clearInterval(timer);
+  }, [activeIndex]);
+
+  const nextTestimonial = useCallback(() => {
+    if (testimonials.length > 0) setActiveIndex((current) => (current + 1) % testimonials.length);
   }, []);
 
-  const nextTestimonial = () => {
-    if (testimonials.length > 0) setActiveIndex((current) => (current + 1) % testimonials.length);
-  };
-
-  const prevTestimonial = () => {
+  const prevTestimonial = useCallback(() => {
     if (testimonials.length > 0) setActiveIndex((current) => (current - 1 + testimonials.length) % testimonials.length);
-  };
+  }, []);
+
+  const goToSlide = useCallback((idx: number) => {
+    setActiveIndex(idx);
+  }, []);
+
+  // Touch swipe handlers
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        nextTestimonial();
+      } else {
+        prevTestimonial();
+      }
+    }
+  }, [nextTestimonial, prevTestimonial]);
+
+  // Memoize star arrays so they don't re-create on every render
+  const starArrays = useMemo(() => {
+    return testimonials.map(t => [...Array(t.rating)]);
+  }, []);
 
   if (!testimonials || testimonials.length === 0) return null;
 
   const safeIndex = activeIndex >= testimonials.length ? 0 : activeIndex;
-  const currentTestimonial = testimonials[safeIndex];
 
   return (
     <section ref={sectionRef} id="reviews" className="min-h-[85vh] flex flex-col justify-center py-12 px-4 md:px-6 lg:px-8 bg-gradient-to-t from-background to-primary/5 relative overflow-hidden">
@@ -74,52 +104,75 @@ export function TestimonialsSection() {
           </button>
 
           {/* Main Carousel Card */}
-          <div className="glass-card rounded-3xl p-5 md:p-8 relative shadow-2xl border-white/10 overflow-hidden text-left">
+          <div
+            className="glass-card rounded-3xl p-5 md:p-8 relative shadow-2xl border-white/10 overflow-hidden text-left"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
             <div className="grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-8 items-stretch">
 
-              {/* Left Column - Portrait Image */}
+              {/* Left Column - Portrait Image (all preloaded, toggle visibility) */}
               <div className="col-span-1 md:col-span-2 relative h-[300px] md:h-full min-h-[300px] lg:min-h-[350px] rounded-2xl overflow-hidden shadow-xl border border-border/50">
-                <Image
-                  key={`portrait-${safeIndex}`}
-                  src={currentTestimonial.portraitImage}
-                  alt="Customer destination"
-                  fill
-                  className="object-cover animate-fade-in-right"
-                />
+                {testimonials.map((testimonial, idx) => (
+                  <Image
+                    key={`portrait-${testimonial.id}`}
+                    src={testimonial.portraitImage}
+                    alt="Customer destination"
+                    fill
+                    priority={idx === 0}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    className={`object-cover transition-opacity duration-500 ${safeIndex === idx ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    style={{ position: 'absolute' }}
+                  />
+                ))}
               </div>
 
-              {/* Right Column - Content */}
-              <div className="col-span-1 md:col-span-3 flex flex-col justify-between py-2 md:py-4 animate-fade-in-left" key={`content-${safeIndex}`}>
+              {/* Right Column - Content (all preloaded, toggle visibility) */}
+              <div className="col-span-1 md:col-span-3 relative py-2 md:py-4">
+                {testimonials.map((testimonial, idx) => (
+                  <div
+                    key={`content-${testimonial.id}`}
+                    className={`flex flex-col justify-between transition-opacity duration-500 ${safeIndex === idx
+                      ? 'opacity-100 relative'
+                      : 'opacity-0 absolute inset-0 pointer-events-none'
+                      }`}
+                    aria-hidden={safeIndex !== idx}
+                  >
+                    {/* Top Half */}
+                    <div className="mb-4">
+                      <Quote size={32} className="text-primary/20 mb-4" />
+                      <div className="flex gap-1 mb-4">
+                        {starArrays[idx].map((_, i) => (
+                          <Star key={i} className="fill-amber-400 text-amber-400" size={20} />
+                        ))}
+                      </div>
+                      <p className="text-lg md:text-2xl font-medium text-foreground leading-relaxed italic">
+                        &quot;{testimonial.text}&quot;
+                      </p>
+                    </div>
 
-                {/* Top Half */}
-                <div className="mb-4">
-                  <Quote size={32} className="text-primary/20 mb-4" />
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(currentTestimonial.rating)].map((_, i) => (
-                      <Star key={i} className="fill-amber-400 text-amber-400" size={20} />
-                    ))}
+                    {/* Bottom Half */}
+                    <div className="flex items-center gap-4 mt-auto pt-4 md:pt-6 border-t border-border/50">
+                      <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary/50 shrink-0">
+                        <Image
+                          src={testimonial.image}
+                          alt={testimonial.name}
+                          fill
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          className="object-cover"
+                        />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-base md:text-lg text-foreground">{testimonial.name}</h4>
+                        <p className="text-xs md:text-sm text-primary font-medium">{testimonial.location}</p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-lg md:text-2xl font-medium text-foreground leading-relaxed italic">
-                    "{currentTestimonial.text}"
-                  </p>
-                </div>
-
-                {/* Bottom Half */}
-                <div className="flex items-center gap-4 mt-auto pt-4 md:pt-6 border-t border-border/50">
-                  <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-full overflow-hidden border-2 border-primary/50 shrink-0">
-                    <Image
-                      src={currentTestimonial.image}
-                      alt={currentTestimonial.name}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-base md:text-lg text-foreground">{currentTestimonial.name}</h4>
-                    <p className="text-xs md:text-sm text-primary font-medium">{currentTestimonial.location}</p>                  </div>
-                </div>
-
+                ))}
               </div>
+
             </div>
           </div>
 
@@ -144,7 +197,7 @@ export function TestimonialsSection() {
               {testimonials.map((_, idx) => (
                 <button
                   key={idx}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => goToSlide(idx)}
                   className={`w-3 h-3 rounded-full transition-all ${safeIndex === idx ? 'bg-primary w-8' : 'bg-primary/30 hover:bg-primary/50'
                     }`}
                   aria-label={`Go to slide ${idx + 1}`}

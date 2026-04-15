@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react';
 import { contactInfo } from '@/data/contact';
-import { FaInstagram, FaFacebookF, FaTwitter } from "react-icons/fa";
+import { FaInstagram, FaFacebookF, FaTwitter, FaYoutube } from "react-icons/fa";
 import { locations, Country } from '@/data/locations';
 
 interface FormData {
@@ -127,7 +127,7 @@ export function ContactSection() {
     <section
       ref={sectionRef}
       id="contact"
-      className="py-24 px-4 md:px-6 lg:px-8 bg-background relative overflow-hidden"
+      className="py-12 md:py-24 px-4 md:px-6 lg:px-8 bg-background relative overflow-hidden"
     >
       {/* Decorative Elements */}
       <div className="absolute top-1/4 left-0 w-72 h-72 bg-accent/5 rounded-full blur-3xl -z-10" />
@@ -135,20 +135,20 @@ export function ContactSection() {
 
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className={`text-center mb-16 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+        <div className={`text-center mb-8 md:mb-16 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}>
           <div className="inline-block px-4 py-1.5 rounded-full border border-border bg-card mb-4 text-sm font-semibold tracking-widest text-primary uppercase">
             Let's Connect
           </div>
-          <h2 className="text-4xl md:text-5xl font-black mb-4 text-foreground tracking-tight">
+          <h2 className="text-3xl md:text-5xl font-black mb-3 md:mb-4 text-foreground tracking-tight">
             Start Your <span className="text-gradient">Journey Today</span>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto font-light">
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto font-light">
             Get in touch with our elite travel experts and let&apos;s map out your perfect curated adventure.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-8">
           {/* Contact Info */}
           <div className={`lg:col-span-2 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
             }`}>
@@ -202,7 +202,7 @@ export function ContactSection() {
                   <FaFacebookF size={20} />
                 </a>
                 <a href={contactInfo.social.twitter} className="bg-card w-12 h-12 rounded-full flex items-center justify-center text-muted-foreground hover:text-accent hover:border-accent border border-border transition-all duration-300 hover:scale-110 shadow-sm">
-                  <FaTwitter size={20} />
+                  <FaYoutube size={20} />
                 </a>
               </div>
             </div>
@@ -211,7 +211,7 @@ export function ContactSection() {
           {/* Form */}
           <form
             onSubmit={handleSubmit}
-            className={`lg:col-span-3 glass-card rounded-3xl p-8 md:p-10 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'
+            className={`lg:col-span-3 glass-card rounded-3xl p-5 md:p-8 lg:p-10 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'
               } transition-all duration-1000 delay-500 relative`}
           >
             {isSubmitting && (
