@@ -46,9 +46,8 @@ export function GallerySection() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div
-          className={`text-center mb-8 md:mb-16 transition-all duration-1000 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
+          className={`text-center mb-8 md:mb-16 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+            }`}
         >
           <h2 className="text-3xl md:text-5xl font-bold mb-3 md:mb-4 text-foreground">
             Tourism Gallery
@@ -59,7 +58,7 @@ export function GallerySection() {
         </div>
 
         {/* Video Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8 md:mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-6 mb-8 md:mb-12">
           {sortedVideos.map((video, index) => (
             <div
               key={video.id}
@@ -95,9 +94,8 @@ export function GallerySection() {
         </div>
 
         {/* Additional Info */}
-        <div className={`text-center transition-all duration-1000 ${
-          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-        }`}>
+        <div className={`text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+          }`}>
           <p className="text-muted-foreground mb-6">
             Explore more destinations and experiences with every visit. New videos added regularly!
           </p>
@@ -111,15 +109,16 @@ export function GallerySection() {
           onClick={() => setSelectedVideo(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-black rounded-xl overflow-hidden"
+            className="relative w-full max-w-4xl bg-card rounded-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
               onClick={() => setSelectedVideo(null)}
-              className="absolute top-4 right-4 z-10 p-2 bg-white/30 hover:bg-white/50 rounded-full transition-all duration-300"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 p-1.5 sm:p-2 bg-white/30 hover:bg-white/50 rounded-full transition-all duration-300"
             >
-              <X size={24} className="text-white" />
+              <X size={18} className="text-white sm:hidden" />
+              <X size={24} className="text-white hidden sm:block" />
             </button>
 
             {/* Video Player */}
@@ -127,16 +126,16 @@ export function GallerySection() {
               autoPlay
               controls
               playsInline
-              className="w-full h-auto max-h-[80vh]"
+              className="w-full h-auto max-h-[80vh] rounded-t-2xl"
               src={tourismVideos.find((v) => v.id === selectedVideo)?.videoUrl}
             />
 
             {/* Video Info */}
-            <div className="p-6 bg-card border-t border-border">
-              <h3 className="text-xl font-bold text-foreground mb-2">
+            <div className="p-2.5 sm:p-6 bg-card border-t border-border rounded-b-2xl">
+              <h3 className="text-xs sm:text-xl font-bold text-foreground">
                 {tourismVideos.find((v) => v.id === selectedVideo)?.title}
               </h3>
-              <p className="text-muted-foreground">
+              <p className="hidden sm:block text-base text-muted-foreground mt-2">
                 {tourismVideos.find((v) => v.id === selectedVideo)?.description}
               </p>
             </div>
